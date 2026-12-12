@@ -1,7 +1,20 @@
-backend/.venv/
-backend/__pycache__/
-backend/*.pyc
-middleware/testware/__pycache__/
-middleware/testware/test_json/
-middleware/testware/script.py
+# This repository only tracks the middleware.
+/backend/
+/frontend/
+/dom-stripper/
+/.vscode/
+
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Local environment and secrets
 .env
+.venv/
+venv/
+
+# OS files
+.DS_Store
+Thumbs.db
