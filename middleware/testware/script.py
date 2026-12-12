@@ -14,14 +14,14 @@ async def run_arcane_jobs_flow():
         exCode = 0
         frames = None
         try: 
-            print("🚀 Step 1: Loading Job Board...")
+            print("Step 1: Loading Job Board...")
             await page.goto(start_url)
             
             # Target 1: Click the Nexus AI Senior ML Engineer role
             await page.wait_for_selector("#job-card-1")
             await page.click("#job-card-1")
 
-            print("➡️ Step 2: Filling Application Form...")
+            print("Step 2: Filling Application Form...")
             # Target 2: Fill out basic info
             await page.wait_for_selector("#first-name")
             await page.fill("#first-name", "Arjun")
@@ -31,12 +31,12 @@ async def run_arcane_jobs_flow():
             # Target 3: Submit the application
             await page.click("#submit-application")
 
-            print("➡️ Step 3: Verifying Submission...")
+            print("Step 3: Verifying Submission...")
             # Target 4: Extract the success reference code
             await page.wait_for_selector(".ref-code")
             ref_code = await page.inner_text(".ref-code")
             
-            print(f"\n✅ Success! Application submitted with Reference: {ref_code}")
+            print(f"\nSuccess! Application submitted with Reference: {ref_code}")
             return page.url, exCode, frames
 
         except Exception as e:
