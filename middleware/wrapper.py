@@ -1,5 +1,6 @@
 import re
 import os
+import sys
 import asyncio
 import json
 import subprocess
@@ -24,6 +25,33 @@ def load_json(filepath):
     return data
 
 
+def node_from_snapshot(snapshot):
+    """Convert a structured test_json snapshot into the flat node format the layers use."""
+    identity = snapshot.get('layer_1_identity', {}) or {}
+    semantics = snapshot.get('layer_3_semantics', {}) or {}
+    node_id = identity.get('id')
+
+    return {
+        'tag': identity.get('tag'),
+        'id': node_id,
+        'classes': identity.get('classes', []) or [],
+        'innerText': semantics.get('inner_text', ''),
+        'role': semantics.get('role', ''),
+        'ariaLabel': semantics.get('aria_label', ''),
+        'placeholder': semantics.get('placeholder', ''),
+        'xpath': f"//*[@id='{node_id}']" if node_id else None,
+    }
+
+
+def normalize_dom(data):
+    """Accept either a list of nodes or a single structured snapshot."""
+    if isinstance(data, list):
+        return data
+    if isinstance(data, dict) and 'layer_1_identity' in data:
+        return [node_from_snapshot(data)]
+    return [data]
+
+
 def rewrite_and_rerun_script(script_filename, broken_line, broken_selector, healed_selector):
     """Physically modifies the script file with the new #id and reruns it."""
     # Replace the broken #id with the new #id in the exact line of code
@@ -43,7 +71,7 @@ def rewrite_and_rerun_script(script_filename, broken_line, broken_selector, heal
         file.write(script_content)
 
     print(f"\nRerunning {script_filename} with healed selector...")
-    subprocess.run(["python", script_filename])
+    subprocess.run([sys.executable, script_filename])
 
 
 def get_id_from_xpath(xpath, current_dom):
@@ -80,8 +108,8 @@ async def main():
         path = urlparse(pageUrl).path
         prevUrlName = os.path.basename(path).split(".")[0]
 
-        prevJson = load_json(os.path.join(TEST_JSON_DIR, f"{prevUrlName}_s.json"))
-        currJson = load_json(os.path.join(TEST_JSON_DIR, f"{prevUrlName}_us.json"))
+        prevJson = normalize_dom(load_json(os.path.join(TEST_JSON_DIR, f"{prevUrlName}_s.json")))
+        currJson = normalize_dom(load_json(os.path.join(TEST_JSON_DIR, f"{prevUrlName}_us.json")))
 
         prevJsonDict = None
         for node in prevJson:
